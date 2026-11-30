@@ -120,37 +120,54 @@ jobs:
       - name: Build Windows
         if: runner.os == 'Windows'
         run: |
-          python -m PyInstaller --noconfirm --onefile --windowed `
+          python -m PyInstaller --noconfirm --onedir --windowed `
             --name WallpaperChanger --icon icon.ico `
             --hidden-import pystray._win32 `
-            --collect-all customtkinter --paths src scripts/launcher.py
-          Compress-Archive -Path dist\WallpaperChanger.exe `
+            --collect-all customtkinter --optimize 2 `
+            --exclude-module tkinter.test --exclude-module unittest `
+            --exclude-module pydoc --exclude-module doctest `
+            --exclude-module lib2to3 --exclude-module distutils `
+            --exclude-module setuptools --exclude-module pip `
+            --paths src scripts/launcher.py
+          Compress-Archive -Path dist\WallpaperChanger `
             -DestinationPath dist\WallpaperChanger-windows.zip
 
       - name: Build Linux
         if: runner.os == 'Linux'
         run: |
-          python -m PyInstaller --noconfirm --onefile \
+          python -m PyInstaller --noconfirm --onedir \
             --name wallpaper-changer \
             --hidden-import pystray._xorg \
-            --collect-all customtkinter --paths src scripts/launcher.py
-          chmod +x dist/wallpaper-changer
-          (cd dist && zip WallpaperChanger-linux.zip wallpaper-changer)
+            --collect-all customtkinter --optimize 2 \
+            --exclude-module tkinter.test --exclude-module unittest \
+            --exclude-module pydoc --exclude-module doctest \
+            --exclude-module lib2to3 --exclude-module distutils \
+            --exclude-module setuptools --exclude-module pip \
+            --paths src scripts/launcher.py
+          chmod +x dist/wallpaper-changer/wallpaper-changer
+          tar -C dist -czf dist/WallpaperChanger-linux.tar.gz wallpaper-changer
 
       - name: Build macOS
         if: runner.os == 'macOS'
         run: |
-          python -m PyInstaller --noconfirm --onefile --windowed \
+          python -m PyInstaller --noconfirm --onedir --windowed \
             --name WallpaperChanger --icon icon.icns \
             --hidden-import pystray._darwin \
-            --collect-all customtkinter --paths src scripts/launcher.py
+            --collect-all customtkinter --optimize 2 \
+            --exclude-module tkinter.test --exclude-module unittest \
+            --exclude-module pydoc --exclude-module doctest \
+            --exclude-module lib2to3 --exclude-module distutils \
+            --exclude-module setuptools --exclude-module pip \
+            --paths src scripts/launcher.py
           ditto -c -k --sequesterRsrc --keepParent \
             dist/WallpaperChanger.app dist/WallpaperChanger-macos.zip
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
           if-no-files-found: error
 
   release:
@@ -163,13 +180,15 @@ jobs:
         with:
           path: artifacts
 
-      - name: Collect zips
+      - name: Collect archives
         run: |
           cd artifacts
-          find . -name '*.zip' -exec mv {} . \;
-          ls -la *.zip
+          find . -type f \( -name '*.zip' -o -name '*.tar.gz' \) -exec mv {} . \;
+          ls -la
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/*.zip
+          files: |
+            artifacts/*.zip
+            artifacts/*.tar.gz
           generate_release_notes: true

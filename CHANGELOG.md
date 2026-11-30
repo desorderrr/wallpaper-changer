@@ -7,6 +7,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 > From 2.4.0 onwards the changelog and commit messages are written in English.
 > The README and the app's Portuguese locale remain in Portuguese.
 
+## [Unreleased]
+
+### Changed
+
+- Release builds now use PyInstaller **onedir** instead of onefile: startup on
+  Windows drops from ~2.7 s to ~0.4 s (no per-launch extraction to temp) and
+  the archive is slightly smaller (21.4 MB vs 22.5 MB). Unneeded stdlib
+  modules are excluded and bytecode is optimised; Linux ships a `.tar.gz` so
+  the executable bit is preserved.
+
 ## [2.5.0] — 2026-11-27
 
 ### Added

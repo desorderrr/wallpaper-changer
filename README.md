@@ -69,14 +69,19 @@ window.
 
 1. Download `WallpaperChanger-windows.zip` from the
    [Releases](https://github.com/desorderrr/wallpaper-changer/releases) page and
-   extract `WallpaperChanger.exe`
-2. Run the `.exe` — a **half-dark / half-light** icon appears in the tray
+   extract it (it starts instantly — no unpacking on every launch)
+2. Run `WallpaperChanger.exe` inside the extracted folder (keep the folder
+   contents together) — a **half-dark / half-light** icon appears in the tray
    (the `^` arrow next to the clock)
 3. Right-click the icon → **Settings...**
 
 ### macOS
 
-Requires Python 3.10+:
+Prebuilt: download `WallpaperChanger-macos.zip` from Releases, extract it and
+open `WallpaperChanger.app` (unsigned, so on the first launch use
+right-click → **Open**).
+
+Requires Python 3.10+ to run from source:
 
 ```bash
 git clone https://github.com/desorderrr/wallpaper-changer.git
@@ -93,7 +98,10 @@ You can also build the app: `bash scripts/build_macos.sh` (creates
 
 ### Linux
 
-Requires Python 3.10+ and `tkinter`:
+Prebuilt: download `WallpaperChanger-linux.tar.gz` from Releases, extract it and
+run `./wallpaper-changer/wallpaper-changer`.
+
+Requires Python 3.10+ and `tkinter` to run from source:
 
 ```bash
 sudo apt install python3-tk python3-venv     # Debian/Ubuntu
@@ -116,7 +124,8 @@ System tray:
 Wallpaper support by environment: GNOME/Unity/Pop, Cinnamon, MATE, KDE Plasma
 (`qdbus`) and XFCE (`xfconf-query`), with an `feh` fallback on X11.
 
-Binary: `bash scripts/build_linux.sh` (creates `dist/wallpaper-changer`).
+Portable folder: `bash scripts/build_linux.sh` (creates
+`dist/wallpaper-changer/` and `dist/WallpaperChanger-linux.tar.gz`).
 
 ### From source (any system)
 
